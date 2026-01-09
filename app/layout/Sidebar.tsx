@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, CalendarDays, BookOpen, Users, Calendar, LogOut, Clock,
-  FileCheck, PlusCircle, Trash2, UserCog, MoreVertical, ChevronRight
+  FileCheck, PlusCircle, Trash2, UserCog, MoreVertical, ChevronRight, GraduationCap
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -55,7 +55,7 @@ export default function Sidebar() {
       <div className="h-20 flex-shrink-0 flex items-center px-6 mb-2">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-red-900 to-red-700 rounded-xl flex items-center justify-center text-white shadow-lg shadow-red-200">
-             <CalendarDays size={20} />
+             <GraduationCap size={20} />
           </div>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-gray-900 leading-none">SIMAJU</h1>
