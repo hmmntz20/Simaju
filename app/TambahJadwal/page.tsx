@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Save, X, Calendar, Clock, MapPin, User, BookOpen, 
-  AlertCircle, CheckCircle2, Search, Info 
+  AlertCircle, CheckCircle2, Search, Info, HelpCircle 
 } from 'lucide-react';
 
 export default function TambahJadwalPage() {
@@ -21,8 +21,11 @@ export default function TambahJadwalPage() {
 
   const [isChecking, setIsChecking] = useState(false);
   const [status, setStatus] = useState<'IDLE' | 'AVAILABLE' | 'CONFLICT'>('IDLE');
+  
+  // State untuk Modal Konfirmasi
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  // Simulasi Pengecekan Bentrok saat Hari/Jam/Ruangan berubah
+  // Simulasi Pengecekan Bentrok
   useEffect(() => {
     const { hari, jamMulai, jamSelesai, ruangan } = formData;
     
@@ -30,10 +33,8 @@ export default function TambahJadwalPage() {
       setIsChecking(true);
       setStatus('IDLE');
 
-      // Simulasi delay API
       const timer = setTimeout(() => {
         setIsChecking(false);
-        // Logika dummy: Jika pilih Ruangan TULT 0101 di hari Senin jam 08:00, anggap bentrok
         if (ruangan === 'TULT 0101' && hari === 'Senin' && jamMulai === '08:00') {
           setStatus('CONFLICT');
         } else {
@@ -51,18 +52,33 @@ export default function TambahJadwalPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // 1. Handle Submit: Buka Modal Konfirmasi
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (status === 'CONFLICT') {
       alert("Tidak dapat menyimpan: Jadwal bentrok!");
       return;
     }
+    // Buka popup verifikasi
+    setIsConfirmOpen(true);
+  };
+
+  // 2. Handle Konfirmasi "YA"
+  const handleConfirmSave = () => {
+    setIsConfirmOpen(false);
+    // Disini logika simpan ke database
     alert("Jadwal Berhasil Disimpan ke Database!");
-    // Reset form or redirect logic here
+    
+    // Opsional: Reset form setelah simpan
+    setFormData({
+        mataKuliah: '', kodeMatkul: '', kelas: '', dosen: '', 
+        ruangan: '', hari: '', jamMulai: '', jamSelesai: '', sks: 3
+    });
+    setStatus('IDLE');
   };
 
   return (
-    <div className="p-8 w-full min-h-screen bg-gray-50/50 pb-20 animate-in fade-in duration-500">
+    <div className="p-8 w-full min-h-screen bg-gray-50/50 pb-20 animate-in fade-in duration-500 relative">
       
       {/* HEADER */}
       <div className="flex items-center mb-8">
@@ -78,7 +94,7 @@ export default function TambahJadwalPage() {
         <div className="flex-1 bg-white border border-gray-200 rounded-2xl p-8 shadow-sm h-fit">
           <form onSubmit={handleSubmit} className="space-y-6">
             
-            {/* Section 1: Informasi Mata Kuliah */}
+            {/* Detail Akademik */}
             <div className="space-y-4">
                <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-2 mb-4">
                   1. Detail Akademik
@@ -164,7 +180,7 @@ export default function TambahJadwalPage() {
                </div>
             </div>
 
-            {/* Section 2: Waktu & Lokasi */}
+            {/* Waktu & Lokasi */}
             <div className="space-y-4 pt-4">
                <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-2 mb-4">
                   2. Waktu & Lokasi
@@ -267,16 +283,13 @@ export default function TambahJadwalPage() {
           </form>
         </div>
 
-        {/* KOLOM KANAN: LIVE PREVIEW & STATUS */}
+        {/* KOLOM KANAN: PREVIEW & STATUS */}
         <div className="w-full lg:w-96 space-y-6">
-          
-          {/* Status Check Card */}
           <div className={`
              rounded-2xl p-6 border transition-all duration-300 relative overflow-hidden
              ${status === 'IDLE' ? 'bg-white border-gray-200' : 
                status === 'AVAILABLE' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}
           `}>
-             {/* Background Decoration */}
              <div className={`absolute -right-6 -top-6 w-24 h-24 rounded-full blur-2xl opacity-20
                 ${status === 'CONFLICT' ? 'bg-red-600' : status === 'AVAILABLE' ? 'bg-green-600' : 'bg-gray-400'}
              `}></div>
@@ -318,11 +331,8 @@ export default function TambahJadwalPage() {
              )}
           </div>
 
-          {/* Live Preview Card */}
           <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
              <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Preview Kartu Jadwal</h3>
-             
-             {/* Component Card Jadwal (Mirip dengan halaman Jadwal) */}
              <div className="border border-l-4 border-l-red-900 rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-all">
                 <div className="flex justify-between items-start mb-3">
                   <div>
@@ -337,7 +347,6 @@ export default function TambahJadwalPage() {
                     {formData.kelas || "KELAS"}
                   </span>
                 </div>
-
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Clock size={16} className="text-red-900" />
@@ -355,14 +364,49 @@ export default function TambahJadwalPage() {
                   </div>
                 </div>
              </div>
-
              <p className="text-center text-[10px] text-gray-400 mt-4">
                *Ini adalah tampilan yang akan dilihat oleh mahasiswa.
              </p>
           </div>
-
         </div>
       </div>
+
+      {/* 3. MODAL KONFIRMASI (Popup Verification) */}
+      {isConfirmOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+           <div className="bg-white rounded-2xl w-full max-w-sm p-6 text-center shadow-2xl animate-in zoom-in-95 duration-200 border border-gray-100 relative">
+              
+              {/* Icon */}
+              <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100">
+                 <HelpCircle size={28} />
+              </div>
+              
+              {/* Content */}
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Verifikasi Jadwal</h3>
+              <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+                 Apakah Anda yakin data jadwal <span className="font-bold text-gray-800">{formData.mataKuliah}</span> sudah sesuai? Data akan disimpan ke sistem.
+              </p>
+              
+              {/* Actions */}
+              <div className="flex gap-3">
+                 <button 
+                   onClick={() => setIsConfirmOpen(false)}
+                   className="flex-1 py-2.5 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition-colors"
+                 >
+                   Tidak, Cek Lagi
+                 </button>
+                 <button 
+                   onClick={handleConfirmSave}
+                   className="flex-1 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+                 >
+                   Ya, Simpan
+                 </button>
+              </div>
+
+           </div>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { coursesData } from '../lib/data'; // Import data dummy
+import { coursesData } from '../lib/data';
+import { History, ArrowRight } from 'lucide-react';
 
 export default function JadwalPage() {
   return (
@@ -15,13 +16,34 @@ export default function JadwalPage() {
           Semester Genap 2025/2026 - <span className="text-red-900 font-semibold">Reguler</span>
         </p>
       </div>
-      
-      {/* Filter */}
-      <div className="flex justify-between items-center">
-        <div className="flex items-center gap-2 bg-white px-3 py-2 rounded border border-gray-200 shadow-sm">
-          <input type="checkbox" className="w-4 h-4 text-red-900 rounded border-gray-300 focus:ring-red-900" />
-          <label className="text-sm font-medium text-gray-600">Tampilkan hanya hari ini</label>
+
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+        
+        {/* KIRI: Filter Checkbox */}
+        <div className="w-full md:w-auto">
+            <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-colors cursor-pointer h-full">
+                <input 
+                    type="checkbox" 
+                    id="todayOnly"
+                    className="w-4 h-4 text-red-900 rounded border-gray-300 focus:ring-red-900 cursor-pointer" 
+                />
+                <label htmlFor="todayOnly" className="text-sm font-bold text-gray-600 cursor-pointer select-none">
+                    Tampilkan hanya hari ini
+                </label>
+            </div>
         </div>
+
+        {/* KANAN: Tombol Riwayat (Style Abu-abu Simetris) */}
+        <div className="w-full md:w-auto">
+             <Link href="/Jadwal/RiwayatPerubahan" className="block w-full">
+                <button className="w-full flex items-center justify-center gap-3 bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-sm text-sm font-bold text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-all group">
+                    <History size={18} className="text-gray-400 group-hover:text-gray-900 transition-colors" />
+                    <span>Riwayat Perubahan</span>
+                    <ArrowRight size={16} className="text-gray-300 group-hover:text-gray-900 group-hover:translate-x-1 transition-transform" />
+                </button>
+             </Link>
+        </div>
+
       </div>
 
       {/* Grid Card */}
