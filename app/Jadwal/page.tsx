@@ -1,11 +1,38 @@
 "use client";
 
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 import Link from 'next/link';
 import { coursesData } from '../lib/data';
-import { History, ArrowRight } from 'lucide-react';
+import { History, ArrowRight, Calendar } from 'lucide-react';
 
 export default function JadwalPage() {
+  // 1. State untuk menyimpan tanggal yang dipilih (Format: YYYY-MM-DD)
+  const [selectedDate, setSelectedDate] = useState('');
+
+  // 2. Set Default Date ke Hari Ini saat component mount
+  useEffect(() => {
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0]; // Mendapatkan YYYY-MM-DD
+    setSelectedDate(formattedDate);
+  }, []);
+
+  // 3. Helper: Mengubah Tanggal (YYYY-MM-DD) menjadi Nama Hari (Senin, Selasa, dll)
+  const getDayName = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    // Pastikan menggunakan locale 'id-ID' untuk mendapatkan nama hari Indonesia
+    return date.toLocaleDateString('id-ID', { weekday: 'long' }); 
+  };
+
+  // 4. Logic Filter Data
+  const selectedDayName = getDayName(selectedDate);
+  
+  const filteredCourses = coursesData.filter((course) => {
+    // Ambil kata pertama dari string waktu (misal: "Senin, 08:00..." -> "Senin")
+    const courseDay = course.time.split(',')[0].trim();
+    // Bandingkan dengan hari dari tanggal yang dipilih (Case insensitive)
+    return courseDay.toLowerCase() === selectedDayName.toLowerCase();
+  });
   return (
     <div className="p-8 space-y-6 animate-in fade-in duration-500">
       
@@ -21,15 +48,22 @@ export default function JadwalPage() {
         
         {/* KIRI: Filter Checkbox */}
         <div className="w-full md:w-auto">
-            <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-colors cursor-pointer h-full">
-                <input 
-                    type="checkbox" 
-                    id="todayOnly"
-                    className="w-4 h-4 text-red-900 rounded border-gray-300 focus:ring-red-900 cursor-pointer" 
-                />
-                <label htmlFor="todayOnly" className="text-sm font-bold text-gray-600 cursor-pointer select-none">
-                    Tampilkan hanya hari ini
-                </label>
+            <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-colors h-full group focus-within:border-red-900 focus-within:ring-1 focus-within:ring-red-900/20">
+                <Calendar size={18} className="text-gray-400 group-focus-within:text-red-900 transition-colors" />
+                <div className="flex flex-col">
+                   <label htmlFor="dateFilter" className="text-[10px] font-bold text-gray-400 uppercase leading-none mb-1">Pilih Tanggal</label>
+                   <input 
+                        type="date" 
+                        id="dateFilter"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        className="text-sm font-bold text-gray-700 focus:outline-none bg-transparent cursor-pointer p-0 leading-none" 
+                    />
+                </div>
+                {/* Indikator Hari */}
+                <span className="ml-2 text-xs font-bold text-red-900 bg-red-50 px-2 py-1 rounded">
+                   {selectedDayName || '-'}
+                </span>
             </div>
         </div>
 
